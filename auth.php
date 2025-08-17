@@ -2,11 +2,18 @@
 function base64UrlEncode($data) {
     return rtrim(strtr(base64_encode($data),"+/","-_"),"=");
 }
+function uuidv4() {
+    $data = random_bytes(16);
+    $data[6] = chr(ord($data[6]) & 0x0f | 0x40);
+    $data[8] = chr(ord($data[8]) & 0x3f | 0x80);
+
+    return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data),4));
+}
 $appId = "ここにアプリケーションIDをペーストしてください";
 $secret = "ここにシークレットキーをペーストしてください";
 $now = time();
 $payload = [
-    "jti" => bin2hex(random_bytes(10)),
+    "jti" => uuidv4(),
     "iat" => $now,
     "exp" => $now + 60 * 60 * 24,
     "version" => 3,
